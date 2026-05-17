@@ -61,11 +61,6 @@ class MainPage(BasePage):
             return PersonalAccountPage(self.driver)
 
         
-    @allure.step("Нажатие кнопки 'Войти в аккаунт' (если не авторизован)")
-    def click_login_button_header(self) -> AuthPage:
-        self.click(MainPageLocators.LOGIN_BUTTON_HEADER)
-        return AuthPage(self.driver)
-
     @allure.step("Поиск ингредиента по названию: {name}")
     def get_ingredient_by_name(self, name: str):
         self.wait_for_element_visible(MainPageLocators.INGREDIENT_CARD, timeout=15)
@@ -99,7 +94,7 @@ class MainPage(BasePage):
         target = self.find_element(drop_zone_locator)
         
         # Выполняем JS DnD
-        self.driver.execute_script(self.DRAG_AND_DROP_JS, source, target)
+        self.execute_script(self.DRAG_AND_DROP_JS, source, target)
         
         # Ждем обновления счетчика
         self.wait.until(

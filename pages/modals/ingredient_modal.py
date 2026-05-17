@@ -19,8 +19,4 @@ class IngredientModal(BasePage):
     def close(self):
         self.click(ModalLocators.CLOSE_BUTTON)
         self.wait_for_invisible(ModalLocators.MODAL_OVERLAY)
-        return self
-    
-    @allure.step("Получение названия ингредиента в модалке")
-    def get_ingredient_name(self) -> str:
-        return self.get_text(ModalLocators.INGREDIENT_NAME)
+        

@@ -10,7 +10,7 @@ class TestPasswordRecovery:
     @allure.title("TC-PR-01: Клик по 'Восстановить пароль' открывает страницу forgot-password")
     def test_recovery_page_open(self, auth_page):
         with allure.step("Открыть страницу авторизации"):
-            auth_page.open("/login")
+            auth_page.open()
         
         with allure.step("Клик по ссылке 'Восстановить пароль'"):
             auth_page.click_forgot_password_link()
@@ -24,7 +24,7 @@ class TestPasswordRecovery:
         email = Utils.generate_random_email()
         
         with allure.step("Открыть страницу авторизации и перейти к восстановлению"):
-            auth_page.open("/login")
+            auth_page.open()
             auth_page.click_forgot_password_link()
             
         with allure.step(f"Ввод email: {email} и отправка формы"):
@@ -38,7 +38,7 @@ class TestPasswordRecovery:
     @allure.title("TC-PR-03: Клик по иконке глаза меняет тип поля password на text")
     def test_password_toggle(self, auth_page):
         with allure.step("Открыть страницу авторизации"):
-            auth_page.open("/login")
+            auth_page.open()
         
         with allure.step("Клик по иконке показа пароля"):
             auth_page.toggle_password_visibility()

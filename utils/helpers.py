@@ -1,10 +1,7 @@
 import random
 import string
-import re
 import allure
 from faker import Faker
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from utils.config import Config
 
 fake = Faker('ru_RU')
@@ -36,83 +33,13 @@ class Utils:
         }
 
     @staticmethod
-    def generate_ingredient_ids(ingredients_list: list, count: int = 3) -> list:
-        if not ingredients_list or count <= 0:
-            return []
-        ids = [ing['_id'] for ing in ingredients_list if '_id' in ing]
-        return random.sample(ids, min(count, len(ids)))
-
-    @staticmethod
     def normalize_order_number(number: str) -> str:
         digits = "".join(filter(str.isdigit, str(number)))
         return str(int(digits)) if digits else number
 
 
-class UIAuthHelper:
-    # Хелпер для UI-авторизации — выносит повторяющиеся шаги в один метод
-    
-    @staticmethod
-    def _is_on_login_page(driver) -> bool:
-        return "/login" in driver.current_url
-
-    @staticmethod
-    def _is_on_main_page(driver) -> bool:
-        return "/" in driver.current_url and "/login" not in driver.current_url and "/account" not in driver.current_url
-
-    @staticmethod
-    @allure.step("UI-авторизация: {email}")
-    def login_via_ui(driver, email: str, password: str, wait_for_main: bool = True):
-        #  Авторизует пользователя через интерфейс
-        
-        from pages.auth_page import AuthPage
-        from locators.account_locators import AccountLocators
-        
-        # Если мы не на странице логина — переходим на неё
-        if not UIAuthHelper._is_on_login_page(driver):
-            driver.get(Config.BASE_URL + "login")
-        
-        # Выполняем авторизацию
-        auth = AuthPage(driver)
-        auth.login(email, password)
-        
-        # Ожидаем успешного редиректа
-        if wait_for_main:
-            WebDriverWait(driver, Config.TIMEOUT).until(
-                lambda d: UIAuthHelper._is_on_main_page(d),
-                message=f"Таймаут ожидания главной страницы после авторизации. URL: {driver.current_url}"
-            )
-    
-    @staticmethod
-    @allure.step("UI-выход из аккаунта")
-    def logout_via_ui(driver):
-        #  Выполняет выход из аккаунта через интерфейс
-        # Ожидает редиректа на страницу авторизации
-        
-        from pages.personal_account import PersonalAccountPage
-        from locators.account_locators import AccountLocators
-        
-        # Переходим в ЛК, если мы не там
-        if "/account" not in driver.current_url:
-            from pages.main_page import MainPage
-            main = MainPage(driver)
-            main.go_to_account()
-            # Если редирект на логин — значит не авторизован, выход не нужен
-            if "/login" in driver.current_url:
-                return
-        
-        # Выполняем выход
-        account = PersonalAccountPage(driver)
-        account.logout()
-        
-        # Ждём редиректа на логин
-        WebDriverWait(driver, Config.TIMEOUT).until(
-            lambda d: "/login" in d.current_url,
-            message="Таймаут ожидания страницы авторизации после выхода"
-        )
-
-
 class UIOrderHelper:
-    # Хелпер для сборки и оформления заказа через интерфейс
+    # Хелпер для сборки и оформления заказа 
     
     @staticmethod
     @allure.step("Сборка бургера: булка, соус, начинка")
@@ -139,3 +66,5 @@ class UIOrderHelper:
         order_modal = main_page.click_order_button()
         order_number = order_modal.wait_for_real_order_number(timeout=timeout)
         return Utils.normalize_order_number(order_number)
+
+

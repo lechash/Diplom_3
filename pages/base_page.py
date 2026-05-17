@@ -14,7 +14,6 @@ class BasePage:
     def open(self, url):
         full_url = url if url.startswith("http") else self.base_url + url.lstrip("/")
         self.driver.get(full_url)
-        return self
     
     
     @allure.step("Найти элемент: {locator}")
@@ -35,14 +34,12 @@ class BasePage:
             EC.element_to_be_clickable(locator)
         )
         self.driver.execute_script("arguments[0].click();", element)
-        return self
     
     @allure.step("Ввести текст '{text}' в поле: {locator}")
     def input_text(self, locator, text, timeout=10):
         element = self.find_element(locator, timeout)
         element.clear()
         element.send_keys(text)
-        return self
     
     @allure.step("Получить текст элемента: {locator}")
     def get_text(self, locator, timeout=10):
@@ -92,3 +89,11 @@ class BasePage:
     @allure.step("Проверить URL содержит: {substring}")
     def url_contains(self, substring):
         return substring in self.get_current_url()
+    
+    @allure.step("Выполнить JavaScript: {script}")
+    def execute_script(self, script, *args):
+        return self.driver.execute_script(script, *args)
+    
+    @allure.step("Обновить страницу")
+    def refresh(self):
+        self.driver.refresh()

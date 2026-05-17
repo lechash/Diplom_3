@@ -2,8 +2,8 @@ import allure
 import pytest
 from pages.main_page import MainPage
 from pages.personal_account import PersonalAccountPage
-from utils.helpers import UIAuthHelper, Utils
-from locators.main_page_locators import MainPageLocators
+from utils.helpers import Utils
+
 
 @allure.feature("Личный кабинет")
 class TestPersonalAccount:

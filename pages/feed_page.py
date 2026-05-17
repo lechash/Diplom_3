@@ -52,13 +52,7 @@ class FeedPage(BasePage):
         cards = self.find_elements(FeedPageLocators.ORDER_CARD)
         if cards and index < len(cards):
             self.driver.execute_script("arguments[0].click();", cards[index])
-        return self
-    
-    @allure.step("Закрытие модалки заказа")
-    def close_order_modal(self):
-        self.click(ModalLocators.CLOSE_BUTTON)
-        self.wait_for_invisible(ModalLocators.MODAL_OVERLAY)
-        return self
+            
 
     @allure.step("Получение номеров заказов из секции 'В работе'")
     def get_in_progress_order_numbers(self) -> list:
@@ -88,7 +82,7 @@ class FeedPage(BasePage):
             return expected_number in numbers
     
         WebDriverWait(self.driver, timeout, poll_frequency=3).until(order_appeared)
-        return self
+        
     
     @allure.step("Проверка: на странице ленты заказов")
     def is_on_feed_page(self) -> bool:

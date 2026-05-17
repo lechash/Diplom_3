@@ -7,12 +7,7 @@ class OrderDetailsModal(BasePage):
     @allure.step("Проверка: модалка заказа открыта")
     def is_open(self) -> bool:
         return self.is_element_present(ModalLocators.ORDER_NUMBER)
-    
-    @allure.step("Закрытие модалки заказа")
-    def close(self):
-        self.click(ModalLocators.CLOSE_BUTTON)
-        self.wait_for_invisible(ModalLocators.MODAL_OVERLAY)
-        return self
+        
     
     @allure.step("Получение номера заказа из модалки")
     def get_order_number(self) -> str:

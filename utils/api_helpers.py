@@ -44,25 +44,6 @@ class ApiHelper:
         self.refresh_token = data['refreshToken']
         return data
 
-    def logout(self):
-        if not self.refresh_token:
-            return {"success": False}
-        url = f"{self.base_url}/auth/logout"
-        payload = {"token": self.refresh_token}
-        # Для logout часто требуется токен в body, но заголовок Authorization тоже может понадобиться
-        headers = self._get_auth_headers() 
-        response = requests.post(url, json=payload, headers=headers)
-        response.raise_for_status()
-        self.access_token = None
-        self.refresh_token = None
-        return response.json()
-
-    def get_user_info(self):
-        url = f"{self.base_url}/auth/user"
-        response = requests.get(url, headers=self._get_auth_headers())
-        response.raise_for_status()
-        return response.json()
-
     def delete_user(self):
         url = f"{self.base_url}/auth/user"
         response = requests.delete(url, headers=self._get_auth_headers())

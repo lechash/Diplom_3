@@ -1,10 +1,14 @@
+# ✅ Все импорты в начале файла
 import pytest
 import allure
 from utils.driver_factory import DriverFactory
 from utils.api_helpers import ApiHelper
-from utils.helpers import Utils, UIAuthHelper
+from utils.helpers import Utils
+from utils.config import Config, URLs
 from pages.main_page import MainPage
-
+from pages.auth_page import AuthPage
+from pages.feed_page import FeedPage
+from pages.personal_account import PersonalAccountPage
 
 # Фикстуры инфраструктуры (API, Driver)
 
@@ -27,7 +31,7 @@ def driver(request):
         
         yield driver_instance
         
-        with allure.step(f"🛑 Закрытие браузера: {browser_name}"):
+        with allure.step(f"Закрытие браузера: {browser_name}"):
             DriverFactory.quit_driver(driver_instance)
 
 
@@ -40,7 +44,7 @@ def registered_user(api_client):
     
     user_data = Utils.generate_test_user()
     
-    with allure.step(f"📝 Регистрация нового пользователя через API: {user_data['email']}"):
+    with allure.step(f"Регистрация нового пользователя через API: {user_data['email']}"):
         response = api_client.register(
             email=user_data['email'],
             password=user_data['password'],
@@ -49,17 +53,7 @@ def registered_user(api_client):
     
     yield response
     
-    # Teardown: Удаление пользователя
-    with allure.step("🗑️ Удаление тестового пользователя через API"):
-        try:
-            # Восстанавливаем токены для запроса на удаление
-            api_client.access_token = response['accessToken']
-            api_client.refresh_token = response['refreshToken']
-            api_client.delete_user()
-        except Exception as e:
-            print(f"Не удалось удалить пользователя: {e}")
-
-
+   
 @pytest.fixture
 def ui_logged_in_user(driver, registered_user):
     # Берет данные из registered_user и выполняет вход через UI
@@ -68,34 +62,30 @@ def ui_logged_in_user(driver, registered_user):
     
     user = registered_user['user']
     
-    with allure.step("🔐 Авторизация пользователя через UI (подготовка сессии браузера)"):
+    with allure.step("Авторизация пользователя через UI (подготовка сессии браузера)"):
         # Открываем главную, чтобы инициализировать страницу
         main_page = MainPage(driver)
         main_page.open()
         
-        # Используем хелпер для входа. Он сам проверит URL и выполнит логин.
-        UIAuthHelper.login_via_ui(driver, user['email'], user['password'])
+        # Авторизация через методы Page Object
+        from pages.auth_page import AuthPage
+        auth = AuthPage(driver)
+        if "/login" not in driver.current_url:
+            driver.get(URLs.LOGIN)
+        auth.login(user['email'], user['password'])
+        main_page.wait.until(lambda d: "/" in d.current_url and "/login" not in d.current_url)
         
     yield user
     
-    # Teardown: Выход из аккаунта через UI, чтобы очистить куки браузера
-    with allure.step("🚪 Выход из аккаунта через UI (очистка сессии)"):
-        try:
-            UIAuthHelper.logout_via_ui(driver)
-        except Exception as e:
-            print(f"Не удалось выполнить logout: {e}")
-
 
 # Фикстуры Page Objects
 
 
 @pytest.fixture
 def auth_page(driver):
-    # Инициализирует страницу авторизации и открывает её
-    
-    from pages.auth_page import AuthPage
+    # Инициализирует страницу авторизации и открывает её    
     page = AuthPage(driver)
-    page.open("/login") # <-- ИСПРАВЛЕНО: передаем URL
+    page.open() 
     return page
 
 
@@ -103,24 +93,18 @@ def auth_page(driver):
 def main_page(driver):
     # Инициализирует главную страницу (Конструктор)
     # НЕ открывает её автоматически, чтобы тест мог контролировать момент открытия
-    
-    from pages.main_page import MainPage
     return MainPage(driver)
 
 
 @pytest.fixture
 def feed_page(driver):
     # Инициализирует страницу Ленты заказов
-    
-    from pages.feed_page import FeedPage
     return FeedPage(driver)
 
 
 @pytest.fixture
 def personal_account(driver):
     # Инициализирует страницу Личного кабинета
-    
-    from pages.personal_account import PersonalAccountPage
     return PersonalAccountPage(driver)
 
 
@@ -128,5 +112,4 @@ def personal_account(driver):
 def ingredients(api_client):
     # Получает список ингредиентов через API один раз за сессию/тест
     # Удобно использовать для параметризации или выбора случайных ингредиентов
-    
     return api_client.get_ingredients()
